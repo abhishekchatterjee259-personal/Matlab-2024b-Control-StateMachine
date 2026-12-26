@@ -13,10 +13,10 @@ function processmodel(pm)
     includeModelTestingMetricTask = true;
     includeModelStandardsTask = true;
     includeDesignErrorDetectionTask = false;
-    includeFindClones = true;
+    includeFindClones = false;
     includeModelComparisonTask = false;
-    includeSDDTask = true;
-    includeSimulinkWebViewTask = true;
+    includeSDDTask = isempty(getenv('CI'));
+    includeSimulinkWebViewTask = isempty(getenv('CI'));
     includeTestsPerTestCaseTask = true;
     includeMergeTestResultsTask = true;
     includeGenerateCodeTask = true;
@@ -39,6 +39,10 @@ function processmodel(pm)
     %% Define Shared Queries
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     findModels = padv.builtin.query.FindModels(Name="ModelsQuery");
+    findP4DesignModels = padv.builtin.query.FindModels( ...
+        Name="P4DesignModelsQuery", ...
+        IncludePath="P4_Design", ...
+        InCurrentProject=true);
     findSlModels = padv.builtin.query.FindArtifacts(ArtifactType="sl_model_file");
     findModelsWithTests = padv.builtin.query.FindModelsWithTestCases(Parent=findModels);
     findTestsForModel = padv.builtin.query.FindTestCasesForModel(Parent=findModels);
@@ -137,9 +141,9 @@ function processmodel(pm)
 
     %% Generate Code
     % Tools required: Embedded Coder
-    % By default, we generate code for all models in the project;
+    % Generate code only for models in the P4_Design folder.
     if includeGenerateCodeTask
-        codegenTask = pm.addTask(padv.builtin.task.GenerateCode(IterationQuery=findModels));
+        codegenTask = pm.addTask(padv.builtin.task.GenerateCode(IterationQuery=findP4DesignModels));
     end
 
     %% Check coding standards
