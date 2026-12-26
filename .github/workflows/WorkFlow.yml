@@ -56,7 +56,7 @@ jobs:
 
        - name: Generate PDF
          if: always()
-         uses: matlab-action/run-command@v3
+         uses: matlab-actions/run-command@v3
          with:
            command: |
              openProject(fullfile(pwd, 'Controls.prj'));
